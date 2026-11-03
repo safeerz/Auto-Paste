@@ -191,9 +191,14 @@ def build_row_updates(row, cols, values):
 # =========================
 # Link detection / stripping
 # =========================
-URL_RE = re.compile(r"(?:https?://|ftp://|www\.|mailto:)[^\s<>\"']+", re.I)
+URL_RE = re.compile(
+    r"(?:https?://|ftp://|www\.|mailto:|tel:)[^\s<>\"']+", 
+    re.I
+)
 HYPERLINK_FORMULA_RE = re.compile(
-    r'^\s*=\s*HYPERLINK\(\s*"([^"]*)"\s*(?:[,;]\s*"([^"]*)"\s*)?\)\s*$', re.I)
+    r'^\s*=\s*HYPERLINK\(\s*"([^"]*)"\s*(?:[,;]\s*"([^"]*)"\s*)?\)\s*$', 
+    re.I
+)
 MD_LINK_RE = re.compile(r"\[([^\]]*)\]\([^)\s]+\)")
 ANCHOR_RE = re.compile(r"<a\s[^>]*href\s*=", re.I)
 
