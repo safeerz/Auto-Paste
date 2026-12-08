@@ -7,6 +7,7 @@ import json
 import os
 import re
 import sys
+import subprocess
 import tempfile
 import webbrowser
 import requests
@@ -252,13 +253,31 @@ def get_clipboard_html():
         return ""
 
 
+def is_phone_number(text):
+    if not text:
+        return False
+    cleaned = text.strip()
+    if cleaned.lower().startswith("tel:"):
+        return True
+    stripped_chars = re.sub(r"[+\-()\s.]", "", cleaned)
+    if stripped_chars.isdigit() and 5 <= len(stripped_chars) <= 20:
+        return True
+    return False
+
+
 def contains_link(text, html=""):
+    if is_phone_number(text):
+        return False
     return bool(HYPERLINK_FORMULA_RE.match(text) or MD_LINK_RE.search(text)
                 or URL_RE.search(text) or (html and ANCHOR_RE.search(html)))
 
 
 def strip_links(text):
     """Keep the human-readable part of a link, drop the URL itself."""
+    if is_phone_number(text):
+        if text.lower().startswith("tel:"):
+            return text[4:].strip()
+        return text.strip()
     m = HYPERLINK_FORMULA_RE.match(text)
     if m:
         return m.group(2) or ""
@@ -1001,7 +1020,7 @@ class AutoPasterApp:
         if self.prompt_for_credentials():
             self.disconnect()
 
-    def on_spreadsheet_selected(self, event=None):
+    def on_spreadsheet_selected(self, _event=None):
         self.connect_to_sheets()
 
     def disconnect(self):
@@ -1077,7 +1096,7 @@ class AutoPasterApp:
         self.log(f"Found {len(titles)} tab(s): {', '.join(titles)}")
         self.on_tab_selected()
 
-    def on_tab_selected(self, event=None):
+    def on_tab_selected(self, _event=None):
         title = self.tab_var.get()
         if not title or self.spreadsheet is None:
             return
@@ -1166,9 +1185,11 @@ class AutoPasterApp:
     # =========================
     # Right Click = Skip Cell
     # =========================
-    def on_click(self, x, y, button, pressed):
-        if pressed and button == mouse.Button.right and self.running:
-            self.skip_requested = True
+    def on_click(self, *args):
+        if len(args) >= 4:
+            _, _, button, pressed = args[0], args[1], args[2], args[3]
+            if pressed and button == mouse.Button.right and self.running:
+                self.skip_requested = True
 
     # =========================
     # Link filtering
